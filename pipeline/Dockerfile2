@@ -1,0 +1,66 @@
+
+
+
+docker run -it --rm \
+ --network=pipeline_default \
+  taxi_ingest:v001 \
+    --pg-user=root \
+    --pg-pass=root \
+    --pg-host=pgdatabase \
+    --pg-port=5432 \
+    --pg-db=ny_taxi \
+    --target-table=green_taxi_trips_2020_1 \
+    --year=2020 \
+    --month=1 \
+    --cab-color=green \
+    --chunksize=100000
+
+
+docker run -it --rm \
+  taxi_ingest:v001 \
+  -e POSTGRES_USER="root" \
+  -e POSTGRES_PASSWORD="root" \
+  -e POSTGRES_DB="ny_taxi" \
+  -v ny_taxi_postgres_data:/var/lib/postgresql \
+  -p 5432:5432 \
+  --network=pg-network \
+  --name pgdatabase \
+  postgres:18
+
+
+# Has no taxi_ingest directory
+docker run -it --rm\
+  -e POSTGRES_USER="root" \
+  -e POSTGRES_PASSWORD="root" \
+  -e POSTGRES_DB="ny_taxi" \
+  -v ny_taxi_postgres_data:/var/lib/postgresql \
+  -p 5432:5432 \
+  --network=pg-network \
+  --name pgdatabase \
+  postgres:18
+
+
+  # Kick start a PG Database without a docker network
+  docker run -it --rm \
+  -e POSTGRES_USER="root" \
+  -e POSTGRES_PASSWORD="root" \
+  -e POSTGRES_DB="ny_taxi" \
+  -v ny_taxi_postgres_data:/var/lib/postgresql \
+  -p 5432:5432 \
+  postgres:18
+
+
+  # In another terminal, run pgAdmin on the same network
+  # This works similar to the pgcli from uv but has a user interface for web instead of cli
+docker run -it \
+  -e PGADMIN_DEFAULT_EMAIL="admin@admin.com" \
+  -e PGADMIN_DEFAULT_PASSWORD="root" \
+  -v pgadmin_data:/var/lib/pgadmin \
+  -p 8085:80 \
+  --network=pg-network \
+  --name pgadmin \
+  dpage/pgadmin4
+
+
+
+docker run -it --rm  --network=pipeline_default   taxi_ingest:v001     --pg-user=root     --pg-pass=root     --pg-host=pgdatabase     --pg-port=5432     --pg-db=ny_taxi     --target-table=yellow_taxi_trips_2021_1     --year=2021     --month=1     --chunksize=100000
